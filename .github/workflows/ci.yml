@@ -40,9 +40,10 @@ defaults:
 jobs:
   check:
     name: ${{ matrix.platform }}
-    # Linux builds libghostty-vt from source with Zig and the GTK/WebKit stack cold;
-    # 25 minutes cut every Linux run short, so its cache was never saved.
-    timeout-minutes: ${{ matrix.platform == 'linux' && 50 || 25 }}
+    # Without a cache, Linux builds libghostty-vt with Zig and the GTK/WebKit stack, and
+    # macOS builds NSH for the headless tests; 25 minutes cut such runs short, so
+    # their cache was never saved.
+    timeout-minutes: ${{ matrix.platform == 'windows' && 25 || 50 }}
     strategy:
       fail-fast: false
       matrix:
@@ -62,7 +63,7 @@ jobs:
       - id: nsh
         uses: native-shell/setup-nsh@v1
         with:
-          version: "0.10"
+          version: "0.11"
 
       - uses: Swatinem/rust-cache@v2
         with:
