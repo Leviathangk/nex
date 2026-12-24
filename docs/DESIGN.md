@@ -111,11 +111,11 @@ Durations come from `motion` and pass through `duration()` (Snappy ×1, Natural 
 
 | Surface | Change | Tool | Tokens |
 |---|---|---|---|
-| Toolbar buttons, tab pills, session pill, rows, chips | hover / press fill | colour transition | `motion.hover`, `easeOut` |
-| Tab pill close button | appears on hover / active | opacity transition | `motion.hover` |
+| Toolbar buttons, session pill, rows, chips | hover / press fill | colour transition | `motion.hover`, `easeOut` |
+| Tabs (tab bar and sidebar) | hover: the title brightens and the close button appears, with no fill | instant (Rex) | — |
 | Activity marks (working) | pulse | keyframe `pulse` | 1400 ms loop |
 | Switch | knob slides | transform transition | spring(700, 38) |
-| Popovers (palette, switcher, activity, notices, dialogs) | appear | `createMotion` zoomIn on mount (`PanelFrame`) | `motion.popover` × animation style |
+| Popovers (palette, switcher, activity, notices, dialogs) | appear | opacity + scale transition on mount (`PanelFrame`) | `motion.popover` × animation style |
 | Cursor | blink | 600 ms toggle (stops while typing, off when unfocused) | — |
 | Cursor | glides to its next cell (jumps on another pane, a new font size, after being hidden, under reduced motion) | critically damped `Spring` on an animated translate, focused pane only | `motion.cursor` |
 | Panes | split, close, zoom, divider drag | instant re-layout (Rex: terminals never animate) | — |
