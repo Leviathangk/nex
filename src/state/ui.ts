@@ -107,6 +107,36 @@ export const windowFocused = computed(() => mainWindow()?.state()?.focused ?? tr
  * `null` while a text field there (the palette's, the find bar's) has it. */
 export const terminalFocused = signal<number | null>(null);
 
+/** The pane a press (or a file drop) just went to: its terminal took the
+ * keyboard before the server moved the focus there, so it keeps it. */
+export const pressed: { pane: number | null } = { pane: null };
+
+/** The pane the pointer moved onto since the focus last moved: Paste goes
+ * into it while the pointer is over it. */
+export const pointed: { pane: number | null } = { pane: null };
+
+/** The pane the pointer is over, and where the pointer last was in the
+ * window (page points). */
+const pointer: { pane: number | null; x?: number; y?: number } = { pane: null };
+
+/** The window's mouse moved, over a pane or not. */
+export function pointerMoved(at: { x: number; y: number }) {
+  pointer.x = at.x;
+  pointer.y = at.y;
+}
+
+/** The pointer is over `pane`. One that came under a pointer standing still
+ * (its tab was switched to, its neighbour closed) is not pointed at. */
+export function pointerOver(pane: number, at: { x: number; y: number }) {
+  if (pointer.pane !== pane && (at.x !== pointer.x || at.y !== pointer.y)) pointed.pane = pane;
+  pointer.pane = pane;
+}
+
+/** The pointer is no longer over `pane`. */
+export function pointerLeft(pane: number) {
+  if (pointer.pane === pane) pointer.pane = null;
+}
+
 /** Whether keys typed now reach a terminal: the main window is in front and
  * one of its terminals has the focus. Otherwise the edit keys (copy, paste,
  * select all) belong to the focused text field, in Settings or the palette. */

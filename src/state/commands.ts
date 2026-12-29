@@ -9,7 +9,7 @@ import { focusedWindow, Window } from "nsh/desktop";
 import * as A from "../nex/actions";
 import { canMoveToSession, currentSession, currentSessionId, currentTab, focusedPaneId, paneInfo, sessions, tabOfPane } from "../nex/client";
 import { layoutPanes } from "../nex/types";
-import { closeOverlay, diagnosticsOpen, find, hoveredPane, mainWindow, openPalette, overlay, settingsOpen, settingsPage, terminalHasKeyboard, terminalRef } from "./ui";
+import { closeOverlay, diagnosticsOpen, find, hoveredPane, mainWindow, openPalette, overlay, pointed, pressed, settingsOpen, settingsPage, terminalHasKeyboard, terminalRef } from "./ui";
 import { DEFAULT_FONT_SIZE, setSetting, settings, type SuperKey } from "./settings";
 import { showToast } from "./toasts";
 import { appVersion, canInstallUpdate, checkForUpdates, installUpdate } from "./updates";
@@ -44,12 +44,18 @@ export interface Command {
 
 const isMac = () => platform.os === "macos";
 const pane = () => focusedPaneId();
-/** The pane Split Best Fit splits and Paste pastes into: the one under the
- * pointer (Omarchy's Super+Enter opens where you point), else the focused
- * one. */
+/** The pane Split Best Fit splits: the one under the pointer (Omarchy's
+ * Super+Enter opens where you point), else the focused one. */
 const pointedPane = () => {
   const h = hoveredPane();
   return h != null && tabOfPane(h)?.tab.id === currentTab()?.id ? h : pane();
+};
+/** The pane Paste pastes into: the one the pointer moved onto since the focus
+ * last moved, else the focused one, where typing goes (or the one just
+ * pressed, while the server has yet to focus it). */
+const pastePane = () => {
+  const h = hoveredPane();
+  return h != null && h === pointed.pane ? h : (pressed.pane ?? pane());
 };
 const hasPane = () => pane() != null;
 /** The app's other window in front (Settings, Diagnostics), if one is:
@@ -92,10 +98,10 @@ async function copySelection() {
  * Explorer, else the clipboard's text; with neither (an image), the key a
  * program reads the clipboard itself on: that is how Claude Code and the
  * like paste images. Ctrl+V, but Alt+V on Windows, where Ctrl+V is the
- * terminal's paste and those programs take Alt+V instead. Into the pane
- * under the pointer, else the focused one. */
-async function pasteClipboard() {
-  const t = terminalRef(pointedPane());
+ * terminal's paste and those programs take Alt+V instead. Into `into`, else
+ * the pane `pastePane` says. */
+export async function pasteClipboard(into = pastePane()) {
+  const t = terminalRef(into);
   if (!t) return;
   const files = await Clipboard.readFiles();
   if (files.length) return t.pasteFiles(files);
